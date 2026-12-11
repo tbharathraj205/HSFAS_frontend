@@ -45,6 +45,9 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   } else if (pathname.includes("/admin/assign-lecture")) {
     title = "Assign Lecture";
     subtitle = "Schedule class sessions";
+  } else if (pathname.includes("/admin/review")) {
+    title = "Verify Registrations";
+    subtitle = "Review student photos & queue embeddings";
   }
 
   return (

@@ -13,8 +13,10 @@ import { useRouter } from "next/navigation";
 import { login as loginRequest } from "@/services/authService";
 import {
   clearStoredFacultyIdentity,
+  clearStoredToken,
   getStoredFacultyIdentity,
   storeFacultyIdentity,
+  storeToken,
 } from "@/services/apiClient";
 import { ApiError } from "@/services/apiClient";
 import type { AuthUser, LoginCredentials } from "@/types/auth";
@@ -91,6 +93,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         gender: data.faculty.gender,
         isAdmin: data.faculty.is_admin,
       };
+      const jwt = data.access || data.token;
+      if (jwt) {
+        storeToken(jwt, variables.rememberMe);
+      }
       storeFacultyIdentity(identity, variables.rememberMe);
       setUser(identity);
       if (identity.isAdmin === true) {
@@ -136,6 +142,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const logout = useCallback(() => {
+    clearStoredToken();
     clearStoredFacultyIdentity();
     setUser(null);
     router.push("/login");
