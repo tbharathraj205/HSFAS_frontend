@@ -78,6 +78,13 @@ export function GuidedFaceCapture({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraNeededRef = useRef<boolean>(true);
+
+  const allThreeCaptured = useMemo(() => {
+    return REQUIRED_POSES.every((pose) => Boolean(photos[pose]));
+  }, [photos]);
+
+  cameraNeededRef.current = !allThreeCaptured;
 
   useEffect(() => {
     onActivePoseChange?.(POSE_META[activePose].number);
@@ -87,6 +94,9 @@ export function GuidedFaceCapture({
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
     }
   }, []);
 
@@ -117,6 +127,10 @@ export function GuidedFaceCapture({
           },
           audio: false,
         });
+        if (!cameraNeededRef.current) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
         streamRef.current = stream;
 
         if (videoRef.current) {
@@ -146,11 +160,30 @@ export function GuidedFaceCapture({
   );
 
   useEffect(() => {
+    if (allThreeCaptured) {
+      stopCamera();
+      return;
+    }
     startCamera(facingMode);
     return () => {
       stopCamera();
     };
-  }, [facingMode, startCamera, stopCamera]);
+  }, [allThreeCaptured, facingMode, startCamera, stopCamera]);
+
+  const activePhoto = photos[activePose];
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const stream = streamRef.current;
+    if (!activePhoto && cameraState === "ready" && video && stream) {
+      if (video.srcObject !== stream) {
+        video.srcObject = stream;
+      }
+      if (video.paused) {
+        video.play().catch(() => {});
+      }
+    }
+  }, [activePhoto, activePose, cameraState]);
 
   const allThreeCapturedAndValid = useMemo(() => {
     return REQUIRED_POSES.every((pose) => {
@@ -306,7 +339,6 @@ export function GuidedFaceCapture({
     setFacingMode((prev) => (prev === "user" ? "environment" : "user"));
   }
 
-  const activePhoto = photos[activePose];
   const activeValidation = activePhoto?.validation;
   const isReadyToSubmit =
     allThreeCapturedAndValid &&
@@ -328,8 +360,22 @@ export function GuidedFaceCapture({
         {/* Live camera viewfinder + controls card */}
         <Card className="p-3.5 sm:p-4">
         <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-navy-dark">
+          {/* Keep video always mounted so stream stays attached across pose advances & retakes */}
+          <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
+            className={cx(
+              "h-full w-full object-cover",
+              facingMode === "user" && "-scale-x-100",
+              (cameraState !== "ready" || Boolean(activePhoto)) &&
+                "opacity-0 pointer-events-none"
+            )}
+          />
+
           {activePhoto ? (
-            <>
+            <div className="absolute inset-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={activePhoto.previewUrl}
@@ -343,21 +389,9 @@ export function GuidedFaceCapture({
               >
                 Retake
               </button>
-            </>
+            </div>
           ) : (
             <>
-              <video
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                className={cx(
-                  "h-full w-full object-cover",
-                  facingMode === "user" && "-scale-x-100",
-                  cameraState !== "ready" && "opacity-0"
-                )}
-              />
-
               {/* Dashed face positioning oval guide */}
               {cameraState === "ready" && (
                 <div
