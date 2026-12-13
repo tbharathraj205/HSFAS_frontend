@@ -56,42 +56,46 @@ export default function AssignLecturePage() {
   }
 
   return (
-    <div className="px-5 py-6">
-      <Card className="p-6">
-        <h2 className="text-xl font-bold text-navy mb-4">Assign Lecture</h2>
+    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 lg:px-8">
+      <Card className="p-5 sm:p-8">
+        <h2 className="text-xl font-bold text-navy mb-1">Assign Lecture</h2>
+        <p className="text-sm text-surface-muted mb-5">
+          Map faculty members and courses to weekly timetable slots.
+        </p>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          
-          <div className="flex flex-col">
-            <label className="mb-1 block text-sm font-semibold text-navy">Faculty</label>
-            <select 
-              value={formData.faculty_id} 
-              onChange={e => setFormData({...formData, faculty_id: e.target.value})}
-              className="w-full rounded-xl border border-surface-border bg-surface-elevated px-4 py-3 text-[15px] font-medium text-navy focus:border-brand-blue focus:outline-none focus:ring-4 focus:ring-brand-blue/10"
-              required
-            >
-              <option value="">Select Faculty...</option>
-              {metadata?.faculties?.map((f: any) => (
-                <option key={f.employee_id} value={f.employee_id}>{f.full_name} ({f.employee_id})</option>
-              ))}
-            </select>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="flex flex-col">
+              <label className="mb-1 block text-sm font-semibold text-navy">Faculty</label>
+              <select 
+                value={formData.faculty_id} 
+                onChange={e => setFormData({...formData, faculty_id: e.target.value})}
+                className="w-full rounded-xl border border-surface-border bg-surface-elevated px-4 py-3 text-[15px] font-medium text-navy focus:border-brand-blue focus:outline-none focus:ring-4 focus:ring-brand-blue/10"
+                required
+              >
+                <option value="">Select Faculty...</option>
+                {metadata?.faculties?.map((f: any) => (
+                  <option key={f.employee_id} value={f.employee_id}>{f.full_name} ({f.employee_id})</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex flex-col">
+              <label className="mb-1 block text-sm font-semibold text-navy">Course</label>
+              <select 
+                value={formData.course_code} 
+                onChange={e => setFormData({...formData, course_code: e.target.value})}
+                className="w-full rounded-xl border border-surface-border bg-surface-elevated px-4 py-3 text-[15px] font-medium text-navy focus:border-brand-blue focus:outline-none focus:ring-4 focus:ring-brand-blue/10"
+                required
+              >
+                <option value="">Select Course...</option>
+                {metadata?.courses?.map((c: any) => (
+                  <option key={c.course_code} value={c.course_code}>{c.course_name} ({c.course_code})</option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          <div className="flex flex-col">
-            <label className="mb-1 block text-sm font-semibold text-navy">Course</label>
-            <select 
-              value={formData.course_code} 
-              onChange={e => setFormData({...formData, course_code: e.target.value})}
-              className="w-full rounded-xl border border-surface-border bg-surface-elevated px-4 py-3 text-[15px] font-medium text-navy focus:border-brand-blue focus:outline-none focus:ring-4 focus:ring-brand-blue/10"
-              required
-            >
-              <option value="">Select Course...</option>
-              {metadata?.courses?.map((c: any) => (
-                <option key={c.course_code} value={c.course_code}>{c.course_name} ({c.course_code})</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex flex-col">
               <label className="mb-1 block text-sm font-semibold text-navy">Day of Week</label>
               <select 
@@ -124,13 +128,13 @@ export default function AssignLecturePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Input id="target_department" label="Dept" placeholder="CSE" value={formData.target_department} onChange={e => setFormData({...formData, target_department: e.target.value})} required />
             <Input id="target_year" label="Year" placeholder="4" value={formData.target_year} onChange={e => setFormData({...formData, target_year: e.target.value})} required />
             <Input id="target_section" label="Section" placeholder="C" value={formData.target_section} onChange={e => setFormData({...formData, target_section: e.target.value})} required />
           </div>
 
-          <div className="flex flex-col mt-2">
+          <div className="flex flex-col">
             <label className="mb-1 block text-sm font-semibold text-navy">Semester</label>
             <select 
               value={formData.semester} 
@@ -142,10 +146,10 @@ export default function AssignLecturePage() {
             </select>
           </div>
 
-          {error && <p className="text-sm text-danger mt-2">{error}</p>}
-          {success && <p className="text-sm text-success mt-2">{success}</p>}
+          {error && <p className="text-sm text-danger mt-1">{error}</p>}
+          {success && <p className="text-sm text-success mt-1">{success}</p>}
           
-          <Button type="submit" isLoading={isLoading} className="mt-4">
+          <Button type="submit" isLoading={isLoading} className="mt-2 sm:w-auto sm:min-w-[200px] sm:self-end">
             Assign Lecture
           </Button>
         </form>

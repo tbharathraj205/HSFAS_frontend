@@ -43,7 +43,7 @@ export function ForgotPasswordForm() {
         throw new Error(data.error || "Failed to request OTP");
       }
       
-      setSuccess("OTP has been sent successfully.");
+      setSuccess(data.message || "OTP has been sent successfully.");
       setStep(2);
     } catch (err: any) {
       setError(err.message);

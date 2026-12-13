@@ -76,20 +76,25 @@ export default function EnrollStudentPage() {
   };
 
   return (
-    <div className="px-5 py-6">
-      <Card className="p-6">
-        <h2 className="text-xl font-bold text-navy mb-4">Register New Student</h2>
+    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 lg:px-8">
+      <Card className="p-5 sm:p-8">
+        <h2 className="text-xl font-bold text-navy mb-1">Register New Student</h2>
+        <p className="text-sm text-surface-muted mb-5">
+          Manually enroll a student profile and generate reference face embeddings.
+        </p>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <Input 
-            id="roll_number" label="Roll Number" placeholder="e.g. 21113054" 
-            value={formData.roll_number} onChange={e => setFormData({...formData, roll_number: e.target.value})} 
-          />
-          <Input 
-            id="full_name" label="Full Name" placeholder="e.g. Suresh Thevar" 
-            value={formData.full_name} onChange={e => setFormData({...formData, full_name: e.target.value})} 
-          />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Input 
+              id="roll_number" label="Roll Number" placeholder="e.g. 21113054" 
+              value={formData.roll_number} onChange={e => setFormData({...formData, roll_number: e.target.value})} 
+            />
+            <Input 
+              id="full_name" label="Full Name" placeholder="e.g. Suresh Thevar" 
+              value={formData.full_name} onChange={e => setFormData({...formData, full_name: e.target.value})} 
+            />
+          </div>
           
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Input 
               id="department" label="Dept" placeholder="CSE" 
               value={formData.department} onChange={e => setFormData({...formData, department: e.target.value})} 
@@ -104,8 +109,8 @@ export default function EnrollStudentPage() {
             />
           </div>
 
-          <div className="mt-2">
-            <label className="mb-1 block text-sm font-semibold text-navy">
+          <div className="mt-1">
+            <label className="mb-1.5 block text-sm font-semibold text-navy">
               Reference Images (Max 5)
             </label>
             <input 
@@ -121,10 +126,10 @@ export default function EnrollStudentPage() {
             )}
           </div>
 
-          {error && <p className="text-sm text-danger mt-2">{error}</p>}
-          {success && <p className="text-sm text-success mt-2">{success}</p>}
+          {error && <p className="text-sm text-danger mt-1">{error}</p>}
+          {success && <p className="text-sm text-success mt-1">{success}</p>}
           
-          <Button type="submit" isLoading={isLoading} className="mt-4">
+          <Button type="submit" isLoading={isLoading} className="mt-2 sm:w-auto sm:min-w-[200px] sm:self-end">
             Enroll Student
           </Button>
         </form>

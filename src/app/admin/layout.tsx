@@ -4,7 +4,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { AuthGuard } from "@/components/common/AuthGuard";
-import { AppHeader } from "@/components/layout/AppHeader";
+import { AdminHeader } from "@/components/layout/AdminHeader";
 import { AppFooter } from "@/components/layout/AppFooter";
 import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 
@@ -52,10 +52,10 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex flex-1 flex-col bg-surface min-h-screen">
-      <AppHeader title={title} subtitle={subtitle || undefined} showMenu={true} hideBack={true} />
-      <div className="flex-1 pb-32">
+      <AdminHeader title={title} subtitle={subtitle || undefined} />
+      <main className="flex-1 pb-16">
         {children}
-      </div>
+      </main>
       <AppFooter />
     </div>
   );

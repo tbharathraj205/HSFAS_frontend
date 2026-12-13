@@ -5,8 +5,8 @@ import { cx } from "@/lib/utils";
 
 /**
  * Dynamically selects between:
- * - Full responsive multi-breakpoint layout for /register/* and /admin/review*
- * - Mobile-first 440px shell for legacy faculty/admin pages
+ * - Full responsive multi-breakpoint layout for /register/*, /login, /forgot-password, and /admin/*
+ * - Mobile-first 440px shell for faculty attendance pages
  */
 export function ResponsiveAppShell({
   children,
@@ -15,7 +15,11 @@ export function ResponsiveAppShell({
 }) {
   const pathname = usePathname() || "";
   const isWidePortal =
-    pathname.startsWith("/register") || pathname.startsWith("/admin/review");
+    pathname === "/" ||
+    pathname.startsWith("/register") ||
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/forgot-password") ||
+    pathname.startsWith("/admin");
 
   if (isWidePortal) {
     return (

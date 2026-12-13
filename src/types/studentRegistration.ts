@@ -97,6 +97,7 @@ export type PhotoValidationIssueCode =
   | "MULTIPLE_FACES"
   | "BLURRY"
   | "FACE_TOO_SMALL"
+  | "DUPLICATE_FACE"
   | "INVALID_IMAGE";
 
 export interface ValidatePhotoRequest {

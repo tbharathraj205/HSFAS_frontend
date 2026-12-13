@@ -14,6 +14,86 @@ import {
 import type { CapturedPosePhoto } from "@/context/StudentRegistrationContext";
 import { cx } from "@/lib/utils";
 
+const MAX_RAW_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB cap before browser resize
+const CLIENT_MAX_IMAGE_DIM = 1280;
+const CLIENT_JPEG_QUALITY = 0.85;
+
+async function prepareUploadImage(file: File): Promise<File> {
+  if (file.size > MAX_RAW_UPLOAD_BYTES) {
+    const mb = (file.size / (1024 * 1024)).toFixed(1);
+    throw new Error(`Image is too large (${mb} MB). Maximum allowed size is 10 MB.`);
+  }
+  if (file.type && !file.type.startsWith("image/")) {
+    throw new Error("Please select a valid image file (JPG, PNG, or WebP).");
+  }
+
+  let width = 0;
+  let height = 0;
+  let drawSource: CanvasImageSource | null = null;
+  let cleanup = () => {};
+
+  if (typeof createImageBitmap === "function") {
+    try {
+      const bitmap = await createImageBitmap(file);
+      width = bitmap.width;
+      height = bitmap.height;
+      drawSource = bitmap;
+      cleanup = () => bitmap.close();
+    } catch {
+      drawSource = null;
+    }
+  }
+
+  if (!drawSource) {
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error("Could not read selected image file."));
+        el.src = objectUrl;
+      });
+      width = img.naturalWidth;
+      height = img.naturalHeight;
+      drawSource = img;
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  }
+
+  try {
+    const maxSide = Math.max(width, height);
+    const needsResize = maxSide > CLIENT_MAX_IMAGE_DIM;
+    const needsCompress =
+      needsResize || file.size > 400 * 1024 || file.type !== "image/jpeg";
+
+    if (!needsCompress) {
+      return file;
+    }
+
+    const scale = needsResize ? CLIENT_MAX_IMAGE_DIM / maxSide : 1;
+    const targetW = Math.max(1, Math.round(width * scale));
+    const targetH = Math.max(1, Math.round(height * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+
+    ctx.drawImage(drawSource, 0, 0, targetW, targetH);
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", CLIENT_JPEG_QUALITY)
+    );
+    if (!blob) return file;
+
+    const baseName = file.name.replace(/\.[^.]+$/, "") || "photo";
+    return new File([blob], `${baseName}.jpg`, { type: "image/jpeg" });
+  } finally {
+    cleanup();
+  }
+}
+
 const POSE_META: Record<
   PoseType,
   { number: number; shortLabel: string; instruction: string }
@@ -73,6 +153,7 @@ export function GuidedFaceCapture({
     "initializing" | "ready" | "error"
   >("initializing");
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [isCheckingConsistency, setIsCheckingConsistency] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -317,21 +398,31 @@ export function GuidedFaceCapture({
     canvas.toBlob(
       (blob) => {
         if (!blob) return;
+        setUploadError(null);
         const file = new File([blob], `${activePose}-${Date.now()}.jpg`, {
           type: "image/jpeg",
         });
         processCapturedFile(activePose, file);
       },
       "image/jpeg",
-      0.92
+      CLIENT_JPEG_QUALITY
     );
   }
 
-  function handleFileSelected(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleFileSelected(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (!file) return;
-    processCapturedFile(activePose, file);
     e.target.value = "";
+    if (!file) return;
+
+    setUploadError(null);
+    try {
+      const prepared = await prepareUploadImage(file);
+      processCapturedFile(activePose, prepared);
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : "Could not process selected image."
+      );
+    }
   }
 
   function handleSwitchCamera() {
@@ -445,6 +536,11 @@ export function GuidedFaceCapture({
                 Running validation...
               </span>
             ) : activeValidation ? (
+              activeValidation.issues.includes("DUPLICATE_FACE") ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-danger/95 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm">
+                  ✕ Already Registered Face
+                </span>
+              ) : (
               <>
                 <span
                   className={cx(
@@ -479,6 +575,7 @@ export function GuidedFaceCapture({
                     : "✕ Face Too Small"}
                 </span>
               </>
+              )
             ) : (
               cameraState === "ready" && (
                 <span className="rounded-full bg-navy/75 px-3 py-1 text-[11px] font-medium text-white/95">
@@ -607,6 +704,16 @@ export function GuidedFaceCapture({
           className="hidden"
           aria-label="Upload photo for active pose"
         />
+
+        {uploadError && (
+          <div
+            role="alert"
+            className="mt-3 rounded-xl border border-danger/30 bg-danger-light px-3.5 py-2.5 text-xs text-danger"
+          >
+            <p className="font-bold">Upload Rejected</p>
+            <p className="mt-0.5">{uploadError}</p>
+          </div>
+        )}
 
         {activeValidation && !activeValidation.valid && (
           <div

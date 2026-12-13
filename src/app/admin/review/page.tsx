@@ -168,7 +168,7 @@ export default function AdminReviewRegistrationsPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 space-y-4">
+    <div className="mx-auto w-full max-w-7xl space-y-4 px-4 py-6 sm:px-6 lg:px-8">
       {/* Progress Counters */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <button

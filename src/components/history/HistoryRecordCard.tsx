@@ -20,12 +20,17 @@ function StatusBadge({ status }: { status: string }) {
 
 export function HistoryRecordCard({
   record,
+  className = "mb-4",
 }: {
   record: AttendanceHistoryRecord;
+  className?: string;
 }) {
   return (
-    <Link href={`/history/${record.session_id}`} className="block mb-4 transition-transform hover:-translate-y-0.5">
-      <div className="rounded-2xl border border-surface-border border-l-4 border-l-brand-blue bg-white px-4 py-4">
+    <Link
+      href={`/history/${record.session_id}`}
+      className={cx("block transition-transform hover:-translate-y-0.5", className)}
+    >
+      <div className="flex h-full flex-col justify-between rounded-2xl border border-surface-border border-l-4 border-l-brand-blue bg-white px-4 py-4 shadow-card">
       <div className="flex w-full items-start justify-between gap-3 text-left">
         <div className="min-w-0">
           <p className="truncate text-sm font-bold text-navy">
