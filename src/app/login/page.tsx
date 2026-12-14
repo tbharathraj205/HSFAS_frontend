@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -150,6 +151,24 @@ export default function LoginPage() {
         {/* Right / Bottom Login Card */}
         <div className="flex flex-1 flex-col rounded-t-[32px] bg-white px-5 pb-6 pt-5 shadow-[0_-8px_30px_rgba(0,0,0,0.15)] sm:px-8 lg:col-span-6 lg:justify-center lg:rounded-none lg:bg-surface lg:px-12 lg:py-10 lg:shadow-none xl:col-span-7">
           <div className="mx-auto w-full max-w-md lg:rounded-3xl lg:border lg:border-surface-border lg:bg-white lg:p-8 lg:shadow-card-lg">
+            <Link
+              href="/"
+              className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-surface-muted transition-colors hover:text-navy"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+              </svg>
+              Back to role selection
+            </Link>
             <div className="text-center lg:text-left">
               <h2 className="text-xl font-bold text-navy sm:text-2xl">
                 Welcome Back!
